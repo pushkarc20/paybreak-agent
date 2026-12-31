@@ -95,14 +95,27 @@ def investigate_case(
     if dry_run or not os.getenv("GEMINI_API_KEY"):
         parsed = _fallback_draft(case_id, res, msg_type)
     else:
+        import time
         from google import genai
+        from google.genai import errors
+
         client = genai.Client()
-        response = client.models.generate_content(
-            model=model_name or DEFAULT_MODEL,
-            contents=prompt,
-            config={"response_mime_type": "application/json"},
-        )
-        parsed = json.loads(response.text)
+        for attempt in range(1, 6):
+            try:
+                response = client.models.generate_content(
+                    model=model_name or DEFAULT_MODEL,
+                    contents=prompt,
+                    config={"response_mime_type": "application/json"},
+                )
+                parsed = json.loads(response.text)
+                break
+            except errors.APIError as exc:
+                if exc.code in (429, 503) and attempt < 5:
+                    wait = 2 ** attempt
+                    print(f"  [retry {attempt}/4] API {exc.code} on {case_id}, waiting {wait}s...")
+                    time.sleep(wait)
+                else:
+                    raise
 
     draft_id = stage_draft(
         case_id=case_id,
