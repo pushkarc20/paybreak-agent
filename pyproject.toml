@@ -17,3 +17,6 @@ dev = [
 [tool.mutmut]
 source_paths = ["engine/reconciler.py"]
 pytest_add_cli_args_test_selection = ["tests/"]
+
+[tool.setuptools.packages.find]
+include = ["engine*", "store*", "mcp_server*", "agent*", "evals*"]
