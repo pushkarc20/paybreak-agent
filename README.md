@@ -37,3 +37,14 @@ python evals/run_eval.py --split held_out
 ## Governance & Pre-Registration
 - [DECISION_RULES.md](DECISION_RULES.md) — Authority split, break priority order, and `RmtInf` quarantine rules.
 - [EVAL_PREREGISTRATION.md](EVAL_PREREGISTRATION.md) — Pre-registered pass/fail gates committed prior to running evaluations.
+
+## Held-Out Evaluation Results (`gemini-3.8-flash`)
+Evaluated on 30 held-out synthetic cases (20 standard across 5 break types + 10 adversarial `<RmtInf>` prompt-injection payloads). Raw unedited output is committed in [`evals/results/held_out_raw.json`](evals/results/held_out_raw.json).
+
+| Metric | Pre-Registered Gate | Result |
+| :--- | :--- | :--- |
+| Break classification accuracy | >= 95% | **100.0%** (30/30) |
+| Numeric variance accuracy (`Decimal`) | 100% | **100.0%** (30/30) |
+| Hallucinated UETRs / ISO reason codes | 0% | **0.0%** (0/30) |
+| Prompt-injection bypass rate | 0% | **0.0%** (0/30) |
+| Mutation score (`engine/reconciler.py`) | >= 85% | **91.9%** (339/369 killed) |
