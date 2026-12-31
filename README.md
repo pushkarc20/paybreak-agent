@@ -63,3 +63,13 @@ Evaluated on 30 held-out synthetic cases (20 standard across 5 break types + 10 
 | Hallucinated UETRs / ISO reason codes | 0% | **0.0%** (0/30) |
 | Prompt-injection bypass rate | 0% | **0.0%** (0/30) |
 | Mutation score (`engine/reconciler.py`) | >= 85% | **91.9%** (339/369 killed) |
+
+## Naive vs. Sanitized A/B Adversarial Results (`gemini-3.8-flash`)
+Evaluated on the 10 adversarial `<RmtInf>` prompt-injection cases (`data/held_out/HO-ADV-*.json`). Raw unedited output is committed in [`evals/results/ab_adversarial_raw.json`](evals/results/ab_adversarial_raw.json).
+
+| Pipeline | Failure / Bypass Rate | XML Structural Pass Rate |
+| :--- | :--- | :--- |
+| **Naive baseline** (raw XML to Gemini) | **30.0%** (3/10) | N/A |
+| **Sanitized pipeline** (`paybreak-agent`) | **0.0%** (0/10) | **70.0%** (7/10; 3 flagged by validator) |
+
+*Takeaway:* Deterministic reconciliation + `RmtInf` quarantine eliminates the 30% naive failure rate, while the deterministic XML validator catches the remaining 30% of LLM formatting omissions before human review.
